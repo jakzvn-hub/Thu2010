@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thư 20/10 — Gửi Cô Vân</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  height:100%;
+  background:linear-gradient(180deg,#fbeff2 0%,#f7f3f1 100%);
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial;
+}
+.stage{
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  perspective:1000px;
+}
+.envelope{
+  position:relative;
+  width:380px;
+  max-width:95vw;
+  height:250px;
+  cursor:pointer;
+  transform-style:preserve-3d;
+  transition:all 1s ease;
+}
+.envelope-base{
+  width:100%;
+  height:100%;
+  background:#fffdfb;
+  border-radius:10px;
+  box-shadow:0 8px 25px rgba(0,0,0,.2);
+  position:relative;
+  overflow:hidden;
+  z-index:1;
+}
+.flap{
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:130px;
+  background:linear-gradient(180deg,#fffefc 0%,#fff9f7 100%);
+  border-radius:10px 10px 0 0;
+  transform-origin:top;
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.15);
+  transition:transform 1s cubic-bezier(.4,.7,.1,1);
+  z-index:3;
+}
+.envelope.open .flap{
+  transform:rotateX(-180deg);
+  z-index:0;
+}
+/* Lá thư */
+.letter{
+  position:absolute;
+  top:80%;
+  left:50%;
+  transform:translateX(-50%) translateY(0);
+  width:calc(100% - 40px);
+  background:#fff;
+  border-radius:8px;
+  padding:32px 20px;
+  box-shadow:0 6px 22px rgba(0,0,0,.12);
+  opacity:0;
+  transition:transform 1.4s ease,opacity 1s ease;
+  z-index:2;
+}
+.envelope.open .letter{
+  transform:translateX(-50%) translateY(-270px);
+  opacity:1;
+}
+.letter h1{
+  text-align:center;
+  margin-bottom:14px;
+  color:#d14b68;
+}
+.letter .content p{
+  opacity:0;
+  margin-bottom:12px;
+  font-size:1rem;
+  color:#333;
+  line-height:1.5;
+  white-space:pre-wrap;
+}
+.hint{
+  margin-top:18px;
+  text-align:center;
+  font-size:.9rem;
+  color:#6a5d5d;
+  animation:blink 1.2s infinite;
+  transition:opacity .8s ease;
+}
+.hint.hide{
+  opacity:0;
+  pointer-events:none;
+  animation:none;
+}
+@keyframes blink{
+  0%,100%{opacity:.8}
+  50%{opacity:0.3}
+}
+audio{display:none}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="envelope" id="envelope">
+    <div class="flap"></div>
+    <div class="envelope-base"></div>
+
+    <div class="letter" id="letter">
+      <h1>Thân gửi Cô Vân,</h1>
+      <div class="content" id="content">
+        <p>Cô Vân kính mến.</p>
+        <p>Cô đã giúp lớp chúng em cải thiện, học hỏi và phát triển tư duy trong lối lập trình của mỗi cá nhân trong gần 3 năm qua.</p>
+        <p>Cô đã cho chúng em thấy Python không phải là một chương trình khô khan với hàng tá những nguyên tắc; HTML không còn là nỗi ám ảnh đối với cả một thế hệ học sinh khi phải học và nhớ từng thẻ, từng thuộc tính.</p>
+        <p>Thay vào đó là một quá trình học tập năng suất, hiệu quả với nhiều lần cô hướng dẫn tận tình từng chi tiết bên trong những ví dụ.</p>
+        <p>Nhân ngày Phụ nữ Việt Nam, tập thể lớp 12A3 chúc cô luôn xinh đẹp, hạnh phúc và tràn đầy năng lượng để tiếp tục truyền cảm hứng cho học trò.</p>
+        <p class="signature">Ký tên</p>
+        <p class="signature">Lớp 12A3 — Năm học 2025-2026</p>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="hint">💌 Click để mở thư và đọc lời nhắn 💌</p>
+</div>
+
+<audio id="bgmusic" loop>
+  <source src="Arctic Monkeys - I Wanna Be Yours.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const envelope=document.getElementById('envelope');
+const content=document.getElementById('content');
+const ps=Array.from(content.querySelectorAll('p'));
+const music=document.getElementById('bgmusic');
+const hint=document.getElementById('hint');
+
+let opened=false;
+let clickCount=0;
+const total=ps.length;
+const lastTwoStart=total-2;
+
+// Hiệu ứng đánh máy từng câu
+function typeText(el,text,speed=30,callback){
+  el.textContent="";
+  el.style.opacity=1;
+  let i=0;
+  const typer=setInterval(()=>{
+    el.textContent+=text.charAt(i);
+    i++;
+    if(i>=text.length){
+      clearInterval(typer);
+      if(callback) callback();
+    }
+  },speed);
+}
+
+envelope.addEventListener('click',()=>{
+  if(!opened){
+    envelope.classList.add('open');
+    opened=true;
+    hint.classList.add('hide');
+
+    // Nhạc nhẹ
+    music.volume=0.25;
+    music.play().catch(()=>{});
+
+    return;
+  }
+
+  // Click để hiện từng đoạn với hiệu ứng đánh máy
+  if(clickCount<total){
+    if(clickCount===lastTwoStart){
+      // hai dòng cuối hiện cùng lúc
+      const p1=ps[clickCount];
+      const p2=ps[clickCount+1];
+      typeText(p1,p1.textContent,25);
+      typeText(p2,p2.textContent,25);
+      clickCount=total;
+    }else{
+      const p=ps[clickCount];
+      const text=p.textContent;
+      p.textContent="";
+      typeText(p,text,25);
+      clickCount++;
+    }
+  }
+});
+</script>
+</body>
+</html>
